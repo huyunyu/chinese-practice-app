@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中文学习 · Chinese Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --green:   #58CC02;
+      --green-d: #46a402;
+      --orange:  #FF9600;
+      --blue:    #1CB0F6;
+      --blue-d:  #0991cc;
+      --red:     #FF4B4B;
+      --red-d:   #d93e3e;
+      --yellow:  #FFD900;
+      --purple:  #CE82FF;
+      --bg:      #FFFFFF;
+      --bg2:     #F7F7F7;
+      --border:  #E5E5E5;
+      --text:    #3C3C3C;
+      --text-lt: #777777;
+      --radius:  16px;
+      --shadow:  0 4px 0px;
+      --font:    'Noto Sans SC', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       TOP BAR
+    ============================================================ */
+    #topbar {
+      width: 100%;
+      max-width: 700px;
+      padding: 12px 20px 8px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+    .stat-pill .icon { font-size: 1.3rem; }
+    .stat-pill span  { font-size: 1rem; }
+
+    /* Daily progress bar */
+    #progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #progress-label {
+      font-size: 0.72rem;
+      color: var(--text-lt);
+      font-weight: 500;
+    }
+    #progress-track {
+      background: var(--border);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), #8DDE30);
+      border-radius: 99px;
+      transition: width 1s linear;
+      width: 0%;
+    }
+
+    /* ============================================================
+       SCREENS (only one visible at a time)
+    ============================================================ */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 700px;
+      padding: 24px 20px 40px;
+      flex: 1;
+    }
+    .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+    /* ============================================================
+       HOME SCREEN
+    ============================================================ */
+    #home-screen { gap: 24px; text-align: center; }
+
+    .home-hero {
+      font-size: 4rem;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .home-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .home-sub {
+      font-size: 1rem;
+      color: var(--text-lt);
+      font-weight: 500;
+    }
+
+    /* Big stats cards */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+    }
+    .stat-card .big { font-size: 2.2rem; font-weight: 900; }
+    .stat-card .lbl { font-size: 0.8rem; color: var(--text-lt); font-weight: 500; margin-top: 4px; }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      font-size: 1.1rem;
+      padding: 16px 32px;
+      text-align: center;
+      user-select: none;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: none !important; }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      box-shadow: var(--shadow) var(--green-d);
+      width: 100%;
+      max-width: 400px;
+      letter-spacing: 0.02em;
+      font-size: 1.25rem;
+      padding: 20px;
+    }
+    .btn-primary:hover { background: #62d900; }
+
+    .btn-secondary {
+      background: var(--bg2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow) var(--border);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: var(--shadow) var(--blue-d);
+    }
+
+    /* ============================================================
+       LESSON SCREEN
+    ============================================================ */
+    #lesson-screen { gap: 0; }
+
+    /* Lesson top nav */
+    #lesson-nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    #close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-lt);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    #close-btn:hover { background: var(--bg2); }
+    #lesson-progress-track {
+      flex: 1;
+      height: 14px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #lesson-progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    #xp-badge {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Exercise card */
+    #exercise-card {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 420px;
+    }
+
+    .exercise-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-lt);
+      align-self: flex-start;
+    }
+
+    .exercise-prompt {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-lt);
+      line-height: 1.5;
+    }
+
+    /* Big character display */
+    .big-char {
+      font-size: 5rem;
+      font-weight: 900;
+      text-align: center;
+      color: var(--text);
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---- CHOICE GRID ---- */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: auto;
+    }
+    .choice-btn {
+      background: var(--bg);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 12px;
+      font-family: var(--font);
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      text-align: center;
+      color: var(--text);
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: #eef9ff;
+      transform: translateY(-2px);
+    }
+    .choice-btn.correct {
+      border-color: var(--green);
+      background: #e8ffd6;
+      color: var(--green-d);
+      animation: pulse-green 0.4s ease;
+    }
+    .choice-btn.wrong {
+      border-color: var(--red);
+      background: #ffe8e8;
+      color: var(--red-d);
+      animation: shake 0.4s ease;
+    }
+    @keyframes pulse-green {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%       { transform: translateX(-6px); }
+      75%       { transform: translateX(6px); }
+    }
+
+    /* ---- TILE SENTENCE BUILDER ---- */
+    .tile-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 56px;
+      background: var(--bg2);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      align-items: center;
+    }
+    .tile-area.answer-area {
+      border-color: var(--blue);
+      background: #f0faff;
+    }
+    .tile {
+      background: var(--bg);
+      border: 3px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+      transition: transform 0.1s, border-color 0.1s;
+      user-select: none;
+    }
+    .tile:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .tile.used { opacity: 0; pointer-events: none; }
+
+    /* ---- READING PASSAGE ---- */
+    .passage-text {
+      background: #FFFBF0;
+      border: 2px solid #FFE0A0;
+      border-radius: var(--radius);
+      padding: 18px;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      font-weight: 500;
+    }
+
+    /* ---- FEEDBACK BANNER ---- */
+    #feedback-banner {
+      display: none;
+      width: 100%;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    #feedback-banner.correct {
+      display: flex;
+      background: #e8ffd6;
+      border: 2px solid var(--green);
+      color: var(--green-d);
+    }
+    #feedback-banner.wrong {
+      display: flex;
+      background: #ffe8e8;
+      border: 2px solid var(--red);
+      color: var(--red-d);
+    }
+    #feedback-icon { font-size: 1.6rem; }
+    #feedback-text { flex: 1; }
+    #feedback-correct { font-size: 0.9rem; font-weight: 500; margin-top: 4px; color: inherit; opacity: 0.8; }
+
+    /* Submit / check button */
+    #submit-btn {
+      display: none;
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      box-shadow: var(--shadow) var(--blue-d);
+      margin-top: 12px;
+    }
+    #submit-btn.visible { display: block; }
+
+    /* ============================================================
+       END SCREEN
+    ============================================================ */
+    #end-screen { gap: 24px; text-align: center; }
+    .end-hero { font-size: 5rem; }
+    .end-title { font-size: 2rem; font-weight: 900; }
+    .end-sub   { font-size: 1.1rem; color: var(--text-lt); font-weight: 500; }
+
+    .end-stats {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .end-stat {
+      flex: 1;
+      min-width: 130px;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .end-stat .val { font-size: 2.5rem; font-weight: 900; }
+    .end-stat .lbl { font-size: 0.8rem; color: var(--text-lt); font-weight: 500; }
+
+    /* ============================================================
+       CONFETTI
+    ============================================================ */
+    #confetti-container {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      top: -20px;
+      animation: confetti-fall linear forwards;
+    }
+    @keyframes confetti-fall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ============================================================
+       GOAL ACHIEVED OVERLAY
+    ============================================================ */
+    #goal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+    #goal-overlay.show { display: flex; }
+    .goal-modal {
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 40px 36px;
+      text-align: center;
+      max-width: 340px;
+      width: 90%;
+      animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes pop-in {
+      0%   { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    .goal-modal .emoji  { font-size: 4rem; }
+    .goal-modal h2      { font-size: 1.7rem; font-weight: 900; margin: 12px 0 8px; }
+    .goal-modal p       { color: var(--text-lt); font-size: 1rem; margin-bottom: 20px; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 480px) {
+      .home-title { font-size: 1.5rem; }
+      .big-char   { font-size: 3.5rem; }
+      .choice-btn { font-size: 1.1rem; padding: 14px 10px; }
+      #topbar     { padding: 10px 12px 8px; gap: 10px; }
+      .stat-pill  { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP BAR (always visible)
+============================================================ -->
+<div id="topbar">
+  <div class="stat-pill" title="连续学习天数 Streak">
+    <span class="icon">🔥</span>
+    <span id="streak-val">0</span>
+  </div>
+  <div class="stat-pill" title="经验值 XP">
+    <span class="icon">⭐</span>
+    <span id="xp-val">0</span>
+  </div>
+  <div id="progress-wrap">
+    <div id="progress-label">今日目标 0 / 15 分钟</div>
+    <div id="progress-track">
+      <div id="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     HOME SCREEN
+============================================================ -->
+<div id="home-screen" class="screen active">
+  <div class="home-hero">🐼</div>
+  <div>
+    <div class="home-title">中文学习</div>
+    <div class="home-sub">Chinese Learning · Level 5</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="big" id="home-streak">0</div>
+      <div class="lbl">🔥 连续 Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" id="home-xp">0</div>
+      <div class="lbl">⭐ 经验值 XP</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" id="home-time">0</div>
+      <div class="lbl">⏱ 今日分钟 Min</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="startLesson()">开始学习！ Start</button>
+</div>
+
+<!-- ============================================================
+     LESSON SCREEN
+============================================================ -->
+<div id="lesson-screen" class="screen">
+  <!-- Lesson top nav -->
+  <div id="lesson-nav">
+    <button id="close-btn" onclick="goHome()" title="回主页 Home">✕</button>
+    <div id="lesson-progress-track">
+      <div id="lesson-progress-fill" style="width:0%"></div>
+    </div>
+    <div id="xp-badge">⭐ <span id="session-xp">0</span></div>
+  </div>
+
+  <!-- Exercise card -->
+  <div id="exercise-card">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Feedback banner (shown after answering) -->
+  <div id="feedback-banner">
+    <div id="feedback-icon"></div>
+    <div>
+      <div id="feedback-text"></div>
+      <div id="feedback-correct"></div>
+    </div>
+  </div>
+
+  <!-- Submit button (for 造句) -->
+  <button id="submit-btn" class="btn" onclick="checkSentence()">检查 Check ✓</button>
+</div>
+
+<!-- ============================================================
+     END SCREEN
+============================================================ -->
+<div id="end-screen" class="screen">
+  <div class="end-hero">🎉</div>
+  <div class="end-title">做得好！Well Done!</div>
+  <div class="end-sub">明天见！See you tomorrow!</div>
+  <div class="end-stats">
+    <div class="end-stat">
+      <div class="val" id="end-xp">0</div>
+      <div class="lbl">⭐ XP earned</div>
+    </div>
+    <div class="end-stat">
+      <div class="val" id="end-time">0</div>
+      <div class="lbl">⏱ Minutes spent</div>
+    </div>
+    <div class="end-stat">
+      <div class="val" id="end-correct">0</div>
+      <div class="lbl">✅ Correct</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="startLesson()">再来一次 Again</button>
+  <button class="btn btn-secondary" onclick="goHome()" style="margin-top:12px;max-width:400px;width:100%">回主页 Home</button>
+</div>
+
+<!-- ============================================================
+     GOAL OVERLAY
+============================================================ -->
+<div id="goal-overlay">
+  <div class="goal-modal">
+    <div class="emoji">🏆</div>
+    <h2>目标完成！Goal!</h2>
+    <p>You studied for 15 minutes today!<br>每天坚持，你真棒！</p>
+    <button class="btn btn-primary" style="font-size:1rem;padding:14px" onclick="closeGoalOverlay()">继续 Continue</button>
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div id="confetti-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+'use strict';
+
+/* ============================================================
+   EXERCISE DATA
+   All 6 types: 组词, 造句, 拼音, 部首, 选择题, 阅读理解
+============================================================ */
+
+const EXERCISES = [
+
+  // ============================================================
+  // 1. 组词 Word Formation (30 questions — textbook vocabulary)
+  // ============================================================
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'饱', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['吃饱','饱石','饱游','饱唱'], answer:'吃饱' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'表', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['表示','表石','表唱','表鱼'], answer:'表示' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'部', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['部分','部鱼','部石','部唱'], answer:'部分' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'超', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['超过','超石','超鱼','超唱'], answer:'超过' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'称', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['称赞','称石','称鱼','称唱'], answer:'称赞' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'程', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['路程','程石','程鱼','程唱'], answer:'路程' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'迟', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['迟到','迟石','迟鱼','迟唱'], answer:'迟到' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'错', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['错误','错石','错鱼','错唱'], answer:'错误' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'单', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['单独','单石','单鱼','单唱'], answer:'单独' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'得', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['得到','得石','得鱼','得山'], answer:'得到' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'独', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['独立','独石','独鱼','独唱'], answer:'独立' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'改', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['改变','改石','改鱼','改唱'], answer:'改变' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'功', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['成功','功石','功鱼','功唱'], answer:'成功' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'馆', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['图书馆','馆石','馆鱼','馆唱'], answer:'图书馆' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'害', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['害怕','害石','害鱼','害唱'], answer:'害怕' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'急', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['着急','急石','急鱼','急唱'], answer:'着急' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'节', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['节日','节石','节鱼','节唱'], answer:'节日' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'近', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['附近','近石','近鱼','近唱'], answer:'附近' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'空', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['空气','空石','空鱼','空唱'], answer:'空气' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'历', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['历史','历石','历鱼','历唱'], answer:'历史' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'路', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['路程','路石','路鱼','路唱'], answer:'路程' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'密', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['秘密','密石','密鱼','密唱'], answer:'秘密' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'念', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['念书','念石','念鱼','念唱'], answer:'念书' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'桥', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['桥梁','桥石','桥鱼','桥唱'], answer:'桥梁' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'商', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['商店','商石','商鱼','商唱'], answer:'商店' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'速', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['速度','速石','速鱼','速唱'], answer:'速度' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'谈', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['谈话','谈石','谈鱼','谈唱'], answer:'谈话' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'题', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['题目','题石','题鱼','题唱'], answer:'题目' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'运', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['运动','运石','运鱼','运唱'], answer:'运动' },
+  { type:'zuci', typeName:'组词', typeNameEn:'Word Formation', icon:'🔤',
+    char:'指', prompt:'用下面的字组词\nPick the correct compound word:',
+    choices:['指示','指石','指鱼','指唱'], answer:'指示' },
+
+  // ============================================================
+  // 2. 造句 Sentence Making (12 questions)
+  // ============================================================
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'迟到', prompt:'用"迟到"排列句子\nArrange tiles to make a sentence:',
+    tiles:['他','今天','上学','迟到','了','。'], answer:['他','今天','上学','迟到','了','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'着急', prompt:'用"着急"排列句子\nArrange tiles to make a sentence:',
+    tiles:['妈妈','找不到','钥匙','很','着急','。'], answer:['妈妈','找不到','钥匙','很','着急','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'秘密', prompt:'用"秘密"排列句子\nArrange tiles to make a sentence:',
+    tiles:['这','是','我们','的','秘密','。'], answer:['这','是','我们','的','秘密','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'害怕', prompt:'用"害怕"排列句子\nArrange tiles to make a sentence:',
+    tiles:['小猫','害怕','下雨','的','声音','。'], answer:['小猫','害怕','下雨','的','声音','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'改变', prompt:'用"改变"排列句子\nArrange tiles to make a sentence:',
+    tiles:['他','的','态度','改变','了','很多','。'], answer:['他','的','态度','改变','了','很多','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'速度', prompt:'用"速度"排列句子\nArrange tiles to make a sentence:',
+    tiles:['火车','的','速度','很','快','。'], answer:['火车','的','速度','很','快','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'附近', prompt:'用"附近"排列句子\nArrange tiles to make a sentence:',
+    tiles:['学校','附近','有','一','家','书店','。'], answer:['学校','附近','有','一','家','书店','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'历史', prompt:'用"历史"排列句子\nArrange tiles to make a sentence:',
+    tiles:['长城','有','两千','多年','的','历史','。'], answer:['长城','有','两千','多年','的','历史','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'独立', prompt:'用"独立"排列句子\nArrange tiles to make a sentence:',
+    tiles:['我们','要','学会','独立','生活','。'], answer:['我们','要','学会','独立','生活','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'运动', prompt:'用"运动"排列句子\nArrange tiles to make a sentence:',
+    tiles:['每天','运动','对','身体','很好','。'], answer:['每天','运动','对','身体','很好','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'节日', prompt:'用"节日"排列句子\nArrange tiles to make a sentence:',
+    tiles:['春节','是','中国','最','重要','的','节日','。'], answer:['春节','是','中国','最','重要','的','节日','。'] },
+  { type:'zaoju', typeName:'造句', typeNameEn:'Sentence Making', icon:'🧩',
+    word:'错误', prompt:'用"错误"排列句子\nArrange tiles to make a sentence:',
+    tiles:['发现','错误','要','勇敢','承认','。'], answer:['发现','错误','要','勇敢','承认','。'] },
+
+  // ============================================================
+  // 3. 拼音 Pinyin (25 questions — textbook vocabulary)
+  // ============================================================
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'饱', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['bǎo','pǎo','māo','nǎo'], answer:'bǎo' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'超', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['chāo','shāo','zhāo','pāo'], answer:'chāo' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'沉', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['chén','shén','zhén','rén'], answer:'chén' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'晨', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['chén','shén','zhén','rén'], answer:'chén' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'迟', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['chí','shí','zhī','rí'], answer:'chí' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'慈', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['cí','zhī','shī','rí'], answer:'cí' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'错', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['cuò','tuò','luò','nuò'], answer:'cuò' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'单', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['dān','tān','nān','lān'], answer:'dān' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'独', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['dú','tú','nú','lú'], answer:'dú' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'繁', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['fán','bán','pán','mán'], answer:'fán' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'馆', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['guǎn','kuǎn','huǎn','ruǎn'], answer:'guǎn' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'害', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['hài','kài','gài','nài'], answer:'hài' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'极', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['jí','qí','xí','zhí'], answer:'jí' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'急', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['jí','qí','xí','zhí'], answer:'jí' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'渴', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['kě','hě','gě','nè'], answer:'kě' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'雷', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['léi','méi','péi','fēi'], answer:'léi' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'密', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['mì','bì','pì','nì'], answer:'mì' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'桥', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['qiáo','jiāo','xiāo','tiāo'], answer:'qiáo' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'商', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['shāng','zhāng','chāng','xiāng'], answer:'shāng' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'速', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['sù','zù','cù','rù'], answer:'sù' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'谈', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['tán','dán','nán','lán'], answer:'tán' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'腿', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['tuǐ','duǐ','guǐ','kuǐ'], answer:'tuǐ' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'颜', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['yán','nán','lán','mán'], answer:'yán' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'摘', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['zhāi','zhāo','zhǎn','zhàng'], answer:'zhāi' },
+  { type:'pinyin', typeName:'拼音', typeNameEn:'Pinyin', icon:'🔊',
+    char:'撞', prompt:'选择正确的拼音\nChoose the correct pinyin:',
+    choices:['zhuàng','chuàng','shuàng','zhuǎng'], answer:'zhuàng' },
+
+  // ============================================================
+  // 4. 部首填充 Radical Fill-in (14 questions)
+  // ============================================================
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'氵□', charHint:'(沉)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['冗','几','九','丸'], answer:'冗' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'日□', charHint:'(晨)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['辰','农','辱','唇'], answer:'辰' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'□欠', charHint:'(歌)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['哥','可','何','合'], answer:'哥' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'讠□', charHint:'(谈)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['炎','火','灾','谈'], answer:'炎' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'□月', charHint:'(明)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['日','火','木','水'], answer:'日' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'木□', charHint:'(桥)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['乔','交','校','乔'], answer:'乔' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'氵□', charHint:'(渴)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['曷','易','日','曲'], answer:'曷' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'□页', charHint:'(题)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['是','足','走','止'], answer:'是' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'亻□', charHint:'(但)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['旦','早','日','且'], answer:'旦' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'扌□', charHint:'(指)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['旨','目','日','旬'], answer:'旨' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'讠□', charHint:'(许)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['午','牛','干','土'], answer:'午' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'□刀', charHint:'(剑)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['佥','全','今','令'], answer:'佥' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'竹□', charHint:'(简)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['间','门','开','关'], answer:'间' },
+  { type:'bushou', typeName:'部首填充', typeNameEn:'Radical Fill-in', icon:'✏️',
+    charDisplay:'扌□', charHint:'(摇)', prompt:'选择正确的部首\nChoose the missing radical:',
+    choices:['䍃','月','夕','名'], answer:'䍃' },
+
+  // ============================================================
+  // 5. 选择题 Multiple Choice (14 questions)
+  // ============================================================
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'他跑得太快，一不小心撞到了墙。',
+    prompt:'"撞"是什么意思？\nWhat does "撞" mean?',
+    choices:['走过去','碰上了','看见了','跳过了'], answer:'碰上了' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'小明迟到了，老师问他为什么来晚了。',
+    prompt:'小明为什么被老师问话？\nWhy did the teacher question Xiao Ming?',
+    choices:['功课没做','上学迟到','打架了','说谎了'], answer:'上学迟到' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'妈妈买菜回来，手里提着很重的袋子。',
+    prompt:'妈妈去做什么了？\nWhat did mom go to do?',
+    choices:['上班','买菜','看朋友','散步'], answer:'买菜' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'这道题很难，他想了很久才找到答案。',
+    prompt:'那道题怎么样？\nHow was the question?',
+    choices:['很简单','很有趣','很难','很短'], answer:'很难' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'他每天早晨六点起床，然后去跑步。',
+    prompt:'他每天几点起床？\nWhat time does he get up every day?',
+    choices:['五点','六点','七点','八点'], answer:'六点' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'图书馆里要保持安静，不能大声说话。',
+    prompt:'在图书馆里应该怎样？\nHow should you behave in a library?',
+    choices:['可以唱歌','要保持安静','可以跑步','可以吃东西'], answer:'要保持安静' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'火车的速度很快，从北京到上海只要五个小时。',
+    prompt:'从北京到上海要多长时间？\nHow long does it take from Beijing to Shanghai?',
+    choices:['两个小时','三个小时','五个小时','十个小时'], answer:'五个小时' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'爸爸说要节约用水，洗手后要关紧水龙头。',
+    prompt:'爸爸为什么要关紧水龙头？\nWhy does dad turn off the tap tightly?',
+    choices:['水太冷','节约用水','水不干净','水龙头坏了'], answer:'节约用水' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'她的汉语说得非常流利，大家都称赞她。',
+    prompt:'大家为什么称赞她？\nWhy did everyone praise her?',
+    choices:['她很漂亮','她汉语说得流利','她会唱歌','她跑步很快'], answer:'她汉语说得流利' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'秋天到了，树叶变黄了，一片一片地落下来。',
+    prompt:'这段话描写的是哪个季节？\nWhich season is described?',
+    choices:['春天','夏天','秋天','冬天'], answer:'秋天' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'弟弟口渴了，想喝一杯水。',
+    prompt:'"口渴"是什么感觉？\nWhat does "thirsty" feel like?',
+    choices:['想吃东西','想睡觉','想喝水','想运动'], answer:'想喝水' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'他发现自己写错了一个字，马上用橡皮擦掉，重新写了一遍。',
+    prompt:'他发现了什么问题？\nWhat problem did he find?',
+    choices:['忘记写名字','写错了一个字','忘记交作业','本子丢了'], answer:'写错了一个字' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'我们学校附近有一条小河，河上有一座木桥。',
+    prompt:'河上有什么？\nWhat is over the river?',
+    choices:['一条船','一座木桥','一棵大树','一栋楼'], answer:'一座木桥' },
+  { type:'xuanze', typeName:'选择题', typeNameEn:'Multiple Choice', icon:'❓',
+    sentence:'妈妈摘了很多苹果，装了满满一篮子。',
+    prompt:'"摘"是什么意思？\nWhat does "摘" mean?',
+    choices:['买来的','种下去','从树上取下来','送给别人'], answer:'从树上取下来' },
+
+  // ============================================================
+  // 6. 阅读理解 Reading Comprehension (4 passages)
+  // ============================================================
+  {
+    type:'reading', typeName:'阅读理解', typeNameEn:'Reading Comprehension', icon:'📖',
+    passage:'小明每天认真学习，从不放弃。他说："失败了不要紧，只要坚持努力，一定会成功的。"老师表扬了他，同学们也很佩服他。',
+    questions:[
+      { q:'小明学习态度怎么样？\nWhat is Xiao Ming\'s attitude toward learning?',
+        choices:['马虎','认真','懒惰','一般'], answer:'认真' },
+      { q:'小明失败了会怎么做？\nWhat does Xiao Ming do when he fails?',
+        choices:['放弃','哭泣','继续努力','不高兴'], answer:'继续努力' },
+      { q:'谁表扬了小明？\nWho praised Xiao Ming?',
+        choices:['妈妈','同学','老师','爸爸'], answer:'老师' },
+    ],
+  },
+  {
+    type:'reading', typeName:'阅读理解', typeNameEn:'Reading Comprehension', icon:'📖',
+    passage:'早晨，太阳刚刚升起，小鸟开始唱歌。小华背着书包，走在上学的路上。路边的花开得很美，香气飘来飘去。他深深地吸了一口气，感觉今天一定是愉快的一天。',
+    questions:[
+      { q:'这个故事发生在什么时候？\nWhen does this story take place?',
+        choices:['傍晚','中午','早晨','深夜'], answer:'早晨' },
+      { q:'小华要去哪里？\nWhere is Xiao Hua going?',
+        choices:['公园','商店','图书馆','学校'], answer:'学校' },
+      { q:'小华觉得今天会怎么样？\nHow does Xiao Hua feel about today?',
+        choices:['很无聊','很愉快','很累','很难过'], answer:'很愉快' },
+    ],
+  },
+  {
+    type:'reading', typeName:'阅读理解', typeNameEn:'Reading Comprehension', icon:'📖',
+    passage:'小华在路上捡到了一个钱包，里面有很多钱和一张名片。他没有把钱留下，而是按照名片上的电话号码，打电话给失主。失主赶来取回了钱包，非常感激地说："谢谢你，你真是个诚实的好孩子！"',
+    questions:[
+      { q:'小华在哪里捡到了钱包？\nWhere did Xiao Hua find the wallet?',
+        choices:['学校里','公园里','路上','商店里'], answer:'路上' },
+      { q:'小华是怎么找到失主的？\nHow did Xiao Hua find the owner?',
+        choices:['去警察局','打电话给失主','贴告示','交给老师'], answer:'打电话给失主' },
+      { q:'失主怎样评价小华？\nHow did the owner praise Xiao Hua?',
+        choices:['聪明的孩子','诚实的好孩子','勇敢的孩子','努力的孩子'], answer:'诚实的好孩子' },
+    ],
+  },
+  {
+    type:'reading', typeName:'阅读理解', typeNameEn:'Reading Comprehension', icon:'📖',
+    passage:'中国有许多传统节日，每个节日都有自己的习俗。春节是最重要的节日，家人团聚在一起吃年夜饭。中秋节的时候，人们赏月、吃月饼。端午节则要吃粽子，纪念古代诗人屈原。这些节日代表着中国悠久的历史和丰富的文化。',
+    questions:[
+      { q:'中秋节的习俗是什么？\nWhat is the custom of Mid-Autumn Festival?',
+        choices:['吃粽子','放烟花','赏月吃月饼','包饺子'], answer:'赏月吃月饼' },
+      { q:'端午节吃粽子是为了纪念谁？\nWho is remembered by eating zongzi on Dragon Boat Festival?',
+        choices:['李白','杜甫','屈原','孔子'], answer:'屈原' },
+      { q:'这段话主要讲什么？\nWhat is the passage mainly about?',
+        choices:['中国的食物','中国的传统节日','中国的历史人物','中国的学校'], answer:'中国的传统节日' },
+    ],
+  },
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+const STATE = {
+  // Persisted
+  streak:         0,
+  xp:             0,
+  lastDate:       '',
+  totalTimeToday: 0, // seconds
+
+  // Session
+  sessionXP:      0,
+  sessionCorrect: 0,
+  sessionStart:   null,
+  timerInterval:  null,
+  goalShown:      false,
+
+  // Lesson
+  queue:           [],
+  currentIdx:      0,
+  currentEx:       null,
+  readingQIdx:     0,   // sub-question index for reading
+  tileSelected:    [],  // for 造句
+  answered:        false,
+};
+
+/* ============================================================
+   PERSISTENCE
+============================================================ */
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function loadState() {
+  const saved = JSON.parse(localStorage.getItem('chineseApp') || '{}');
+  STATE.streak         = saved.streak || 0;
+  STATE.xp             = saved.xp    || 0;
+  STATE.lastDate       = saved.lastDate || '';
+  STATE.totalTimeToday = saved.totalTimeToday || 0;
+  STATE.goalShown      = saved.goalShown || false;
+
+  // Check if it's a new day → reset daily time, update streak
+  const today = todayStr();
+  if (STATE.lastDate !== today) {
+    // Streak logic: if they played yesterday, +1; else reset
+    if (wasYesterday(STATE.lastDate)) {
+      STATE.streak++;
+    } else if (STATE.lastDate !== '') {
+      STATE.streak = 1; // lapsed, restart
+    } else {
+      STATE.streak = 1; // first time ever
+    }
+    STATE.totalTimeToday = 0;
+    STATE.goalShown      = false;
+    STATE.lastDate       = today;
+    saveState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem('chineseApp', JSON.stringify({
+    streak:         STATE.streak,
+    xp:             STATE.xp,
+    lastDate:       STATE.lastDate,
+    totalTimeToday: STATE.totalTimeToday,
+    goalShown:      STATE.goalShown,
+  }));
+}
+
+function wasYesterday(dateStr) {
+  if (!dateStr) return false;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const ys = `${yesterday.getFullYear()}-${yesterday.getMonth()+1}-${yesterday.getDate()}`;
+  return dateStr === ys;
+}
+
+/* ============================================================
+   TOP BAR / PROGRESS UPDATE
+============================================================ */
+const GOAL_SECS = 15 * 60; // 15 minutes in seconds
+
+function updateTopBar() {
+  document.getElementById('streak-val').textContent = STATE.streak;
+  document.getElementById('xp-val').textContent     = STATE.xp;
+
+  const pct = Math.min(100, (STATE.totalTimeToday / GOAL_SECS) * 100).toFixed(1);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const mins = Math.floor(STATE.totalTimeToday / 60);
+  document.getElementById('progress-label').textContent =
+    `今日目标 ${mins} / 15 分钟`;
+}
+
+function updateHomeStats() {
+  document.getElementById('home-streak').textContent = STATE.streak;
+  document.getElementById('home-xp').textContent     = STATE.xp;
+  document.getElementById('home-time').textContent   = Math.floor(STATE.totalTimeToday / 60);
+}
+
+/* ============================================================
+   TIMER
+============================================================ */
+function startTimer() {
+  if (STATE.timerInterval) return;
+  STATE.sessionStart = Date.now();
+  STATE.timerInterval = setInterval(() => {
+    STATE.totalTimeToday++;
+    saveState();
+    updateTopBar();
+
+    // Check goal
+    if (!STATE.goalShown && STATE.totalTimeToday >= GOAL_SECS) {
+      STATE.goalShown = true;
+      saveState();
+      showGoalOverlay();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (STATE.timerInterval) {
+    clearInterval(STATE.timerInterval);
+    STATE.timerInterval = null;
+  }
+}
+
+/* ============================================================
+   SCREEN NAVIGATION
+============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  stopTimer();
+  showScreen('home-screen');
+  updateHomeStats();
+  updateTopBar();
+}
+
+/* ============================================================
+   LESSON FLOW
+============================================================ */
+function buildQueue() {
+  // Pick a shuffled mix of ~10 exercises (avoid pure duplicates)
+  const pool = [...EXERCISES];
+  shuffle(pool);
+  STATE.queue = pool.slice(0, 10);
+  STATE.currentIdx = 0;
+  STATE.sessionXP = 0;
+  STATE.sessionCorrect = 0;
+}
+
+function startLesson() {
+  buildQueue();
+  startTimer();
+  showScreen('lesson-screen');
+  document.getElementById('session-xp').textContent = '0';
+  renderExercise();
+}
+
+function renderExercise() {
+  if (STATE.currentIdx >= STATE.queue.length) {
+    endLesson();
+    return;
+  }
+
+  const ex = STATE.queue[STATE.currentIdx];
+  STATE.currentEx = ex;
+  STATE.answered  = false;
+  STATE.readingQIdx = 0;
+
+  // Update lesson progress bar
+  const pct = (STATE.currentIdx / STATE.queue.length * 100).toFixed(0);
+  document.getElementById('lesson-progress-fill').style.width = pct + '%';
+
+  // Clear feedback
+  hideFeedback();
+  document.getElementById('submit-btn').classList.remove('visible');
+
+  // Render by type
+  const card = document.getElementById('exercise-card');
+  card.innerHTML = '';
+
+  if      (ex.type === 'zuci')    renderZuci(ex, card);
+  else if (ex.type === 'zaoju')   renderZaoju(ex, card);
+  else if (ex.type === 'pinyin')  renderPinyin(ex, card);
+  else if (ex.type === 'bushou')  renderBushou(ex, card);
+  else if (ex.type === 'xuanze')  renderXuanze(ex, card);
+  else if (ex.type === 'reading') renderReading(ex, card);
+}
+
+/* ---- TYPE BADGE HTML ---- */
+function typeBadge(ex) {
+  return `<div class="exercise-type-badge">${ex.icon} ${ex.typeName} <span style="opacity:.6;font-size:.8em">· ${ex.typeNameEn}</span></div>`;
+}
+
+/* ---- 1. 组词 ---- */
+function renderZuci(ex, card) {
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="exercise-prompt">${ex.prompt.replace(/\n/g,'<br>')}</div>
+    <div class="big-char">${ex.char}</div>
+    <div class="choice-grid">
+      ${ex.choices.map(c =>
+        `<button class="choice-btn" onclick="checkChoice(this,'${c}','${ex.answer}')">${c}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+/* ---- 3. 拼音 ---- */
+function renderPinyin(ex, card) {
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="exercise-prompt">${ex.prompt.replace(/\n/g,'<br>')}</div>
+    <div class="big-char">${ex.char}</div>
+    <div class="choice-grid">
+      ${ex.choices.map(c =>
+        `<button class="choice-btn" onclick="checkChoice(this,'${c}','${ex.answer}')">${c}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+/* ---- 4. 部首 ---- */
+function renderBushou(ex, card) {
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="exercise-prompt">${ex.prompt.replace(/\n/g,'<br>')}</div>
+    <div class="big-char">${ex.charDisplay}</div>
+    <div class="choice-grid">
+      ${ex.choices.map(c =>
+        `<button class="choice-btn" onclick="checkChoice(this,'${c}','${ex.answer}')">${c}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+/* ---- 5. 选择题 ---- */
+function renderXuanze(ex, card) {
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="passage-text">${ex.sentence}</div>
+    <div class="exercise-prompt">${ex.prompt.replace(/\n/g,'<br>')}</div>
+    <div class="choice-grid">
+      ${ex.choices.map(c =>
+        `<button class="choice-btn" onclick="checkChoice(this,'${escAttr(c)}','${escAttr(ex.answer)}')">${c}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+/* ---- 6. 阅读理解 ---- */
+function renderReading(ex, card) {
+  const q = ex.questions[STATE.readingQIdx];
+  const qNum = STATE.readingQIdx + 1;
+  const qTotal = ex.questions.length;
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="passage-text">${ex.passage}</div>
+    <div class="exercise-prompt" style="font-weight:700">
+      问题 ${qNum}/${qTotal}: ${q.q.replace(/\n/g,'<br>')}
+    </div>
+    <div class="choice-grid">
+      ${q.choices.map(c =>
+        `<button class="choice-btn" onclick="checkReadingChoice(this,'${escAttr(c)}','${escAttr(q.answer)}')">${c}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+/* ---- 2. 造句 ---- */
+function renderZaoju(ex, card) {
+  STATE.tileSelected = [];
+
+  // Shuffle the source tiles
+  const shuffled = shuffle([...ex.tiles]);
+
+  card.innerHTML = `
+    ${typeBadge(ex)}
+    <div class="exercise-prompt">${ex.prompt.replace(/\n/g,'<br>')}</div>
+    <div class="tile-area answer-area" id="answer-area">
+      <span style="color:#bbb;font-size:.9rem">点击下方词语排序 Tap words to build sentence</span>
+    </div>
+    <div class="tile-area" id="source-area">
+      ${shuffled.map((t, i) =>
+        `<div class="tile" id="tile-${i}" data-word="${escAttr(t)}" onclick="tileTap(this)">${t}</div>`
+      ).join('')}
+    </div>
+  `;
+  document.getElementById('submit-btn').classList.add('visible');
+}
+
+function tileTap(el) {
+  if (STATE.answered) return;
+  if (el.classList.contains('used')) return;
+
+  el.classList.add('used');
+  STATE.tileSelected.push({ word: el.dataset.word, id: el.id });
+
+  const answerArea = document.getElementById('answer-area');
+  // Clear placeholder text
+  if (answerArea.querySelector('span')) answerArea.innerHTML = '';
+
+  // Create a tile in answer area
+  const t = document.createElement('div');
+  t.className = 'tile';
+  t.textContent = el.dataset.word;
+  t.dataset.srcId = el.id;
+  t.onclick = () => tileRemove(t, el);
+  answerArea.appendChild(t);
+}
+
+function tileRemove(answerTile, srcEl) {
+  if (STATE.answered) return;
+  // Remove from tileSelected
+  STATE.tileSelected = STATE.tileSelected.filter(x => x.id !== srcEl.id);
+  srcEl.classList.remove('used');
+  answerTile.remove();
+
+  const answerArea = document.getElementById('answer-area');
+  if (answerArea.children.length === 0) {
+    answerArea.innerHTML = '<span style="color:#bbb;font-size:.9rem">点击下方词语排序 Tap words to build sentence</span>';
+  }
+}
+
+function checkSentence() {
+  if (STATE.answered) return;
+  if (STATE.tileSelected.length === 0) return;
+
+  const ex = STATE.currentEx;
+  const built = STATE.tileSelected.map(t => t.word).join('');
+  const correct = ex.answer.join('');
+
+  STATE.answered = true;
+  document.getElementById('submit-btn').classList.remove('visible');
+
+  if (built === correct) {
+    onCorrect();
+    // Flash answer area green
+    const aa = document.getElementById('answer-area');
+    if (aa) { aa.style.borderColor = 'var(--green)'; aa.style.background = '#e8ffd6'; }
+  } else {
+    onWrong(`正确答案：${correct}`);
+    const aa = document.getElementById('answer-area');
+    if (aa) { aa.style.borderColor = 'var(--red)'; aa.style.background = '#ffe8e8'; }
+  }
+
+  setTimeout(nextExercise, 1800);
+}
+
+/* ============================================================
+   ANSWER CHECKING (choice-based)
+============================================================ */
+function checkChoice(btn, chosen, answer) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+
+  // Disable all buttons
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  if (chosen === answer) {
+    btn.classList.add('correct');
+    onCorrect();
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct
+    btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent.trim() === answer) b.classList.add('correct');
+    });
+    onWrong(`正确答案：${answer}`);
+  }
+
+  setTimeout(nextExercise, 1800);
+}
+
+function checkReadingChoice(btn, chosen, answer) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+
+  btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === answer;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    onCorrect();
+  } else {
+    btn.classList.add('wrong');
+    btn.closest('.choice-grid').querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent.trim() === answer) b.classList.add('correct');
+    });
+    onWrong(`正确答案：${answer}`);
+  }
+
+  setTimeout(() => {
+    // Advance to next sub-question or next exercise
+    const ex = STATE.currentEx;
+    STATE.readingQIdx++;
+    if (STATE.readingQIdx < ex.questions.length) {
+      STATE.answered = false;
+      hideFeedback();
+      const card = document.getElementById('exercise-card');
+      renderReading(ex, card);
+    } else {
+      nextExercise();
+    }
+  }, 1800);
+}
+
+/* ============================================================
+   FEEDBACK
+============================================================ */
+function onCorrect() {
+  STATE.sessionCorrect++;
+  STATE.sessionXP += 10;
+  STATE.xp        += 10;
+  saveState();
+  document.getElementById('session-xp').textContent = STATE.sessionXP;
+  document.getElementById('xp-val').textContent      = STATE.xp;
+
+  showFeedback(true, '正确！Great job! 🎉', '');
+}
+
+function onWrong(hint) {
+  showFeedback(false, '再试试！Try again next time!', hint);
+}
+
+function showFeedback(correct, msg, hint) {
+  const banner = document.getElementById('feedback-banner');
+  banner.className = 'correct'; // reset
+  banner.classList.add(correct ? 'correct' : 'wrong');
+  document.getElementById('feedback-icon').textContent = correct ? '✅' : '❌';
+  document.getElementById('feedback-text').textContent  = msg;
+  document.getElementById('feedback-correct').textContent = hint;
+}
+
+function hideFeedback() {
+  const banner = document.getElementById('feedback-banner');
+  banner.className = '';
+  banner.style.display = '';
+}
+
+/* ============================================================
+   NEXT EXERCISE / END
+============================================================ */
+function nextExercise() {
+  STATE.currentIdx++;
+  hideFeedback();
+  renderExercise();
+}
+
+function endLesson() {
+  stopTimer();
+  const elapsed = STATE.sessionStart
+    ? Math.round((Date.now() - STATE.sessionStart) / 60000)
+    : 0;
+
+  document.getElementById('end-xp').textContent     = STATE.sessionXP;
+  document.getElementById('end-time').textContent   = elapsed;
+  document.getElementById('end-correct').textContent= STATE.sessionCorrect;
+
+  // Update lesson progress to 100%
+  document.getElementById('lesson-progress-fill').style.width = '100%';
+
+  showScreen('end-screen');
+  updateTopBar();
+}
+
+/* ============================================================
+   GOAL OVERLAY + CONFETTI
+============================================================ */
+function showGoalOverlay() {
+  launchConfetti();
+  document.getElementById('goal-overlay').classList.add('show');
+}
+
+function closeGoalOverlay() {
+  document.getElementById('goal-overlay').classList.remove('show');
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  const colors = ['#58CC02','#FF9600','#1CB0F6','#FF4B4B','#FFD900','#CE82FF'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left      = Math.random() * 100 + 'vw';
+    piece.style.background= colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width     = (8 + Math.random() * 8) + 'px';
+    piece.style.height    = (10 + Math.random() * 10) + 'px';
+    piece.style.animationDuration  = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay     = (Math.random() * 0.8) + 's';
+    container.appendChild(piece);
+  }
+  // Clean up after animation
+  setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+/* ============================================================
+   UTILITY
+============================================================ */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Escape a string for use in an HTML attribute (inside single quotes) */
+function escAttr(str) {
+  return str.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+loadState();
+updateTopBar();
+updateHomeStats();
+</script>
+</body>
+</html>
